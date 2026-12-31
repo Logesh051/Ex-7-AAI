@@ -19,80 +19,30 @@ Step 5: Construct the main program to read the paragraph  and perform text summa
       
 ## Program:
 ```
-import nltk
-from nltk.corpus import stopwords
-from nltk.tokenize import word_tokenize, sent_tokenize
-from nltk.stem import PorterStemmer
+import re
+from collections import Counter
 
-# Download required NLTK resources
-nltk.download('punkt')
-nltk.download('punkt_tab')
-nltk.download('stopwords')
+text = """Artificial Intelligence is changing the world.
+It helps machines perform tasks that normally require human intelligence.
+Machine learning is an important part of artificial intelligence.
+It allows computers to learn from data.
+AI is used in healthcare, education and transportation."""
 
+sentences = re.findall(r'[^.!?]+[.!?]?', text)
+stop = {'the', 'is', 'a', 'an', 'it', 'to', 'of', 'in', 'and', 'from'}
+words = re.findall(r'\b\w+\b', text.lower())
+freq = Counter(w for w in words if w not in stop)
 
-def preprocess_text(text):
-    # Tokenize the text into words
-    words = word_tokenize(text)
+scores = []
+for s in sentences:
+    w = re.findall(r'\b\w+\b', s.lower())
+    scores.append(sum(freq[x] for x in w if x not in stop))
 
-    # Remove stopwords and punctuation
-    stop_words = set(stopwords.words('english'))
-    filtered_words = [
-        word for word in words
-        if word.lower() not in stop_words and word.isalnum()
-    ]
+top = sorted(range(len(sentences)), key=lambda i: scores[i], reverse=True)[:3]
 
-    # Stemming
-    stemmer = PorterStemmer()
-    stemmed_words = [stemmer.stem(word) for word in filtered_words]
-
-    return stemmed_words
-
-
-def generate_summary(text, num_sentences=3):
-
-    sentences = sent_tokenize(text)
-
-    preprocessed_text = preprocess_text(text)
-
-    # Calculate the frequency of each word
-    word_frequencies = nltk.FreqDist(preprocessed_text)
-
-    # Calculate the score for each sentence based on word frequency
-    sentence_scores = {}
-
-    for sentence in sentences:
-        for word, freq in word_frequencies.items():
-            if word in sentence.lower():
-                if sentence not in sentence_scores:
-                    sentence_scores[sentence] = freq
-                else:
-                    sentence_scores[sentence] += freq
-
-    # Select top N sentences with highest scores
-    summary_sentences = sorted(
-        sentence_scores,
-        key=sentence_scores.get,
-        reverse=True
-    )[:num_sentences]
-
-    return ' '.join(summary_sentences)
-
-
-if __name__ == "__main__":
-
-    input_text = """
-
-In real-world applications, SRL improves question-answering systems by helping find the right answer based on roles like “who” or “what.” It also enhances chatbots, allowing them to understand user intent accurately, such as identifying actions and objects in commands like “Book a flight to Delhi.”
-
-    """
-
-    summary = generate_summary(input_text)
-
-    print("Original Text:")
-    print(input_text)
-
-    print("\nSummary:")
-    print(summary)
+print("Summary:")
+for i in sorted(top):
+    print(sentences[i].strip())
 ```
 ## Output:
 <img width="1164" height="583" alt="image" src="https://github.com/user-attachments/assets/79381b46-0485-4ceb-9577-9419e2a23829" />
